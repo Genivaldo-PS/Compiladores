@@ -6,7 +6,7 @@ public enum TokenType {
     VETOR, MATRIZ, REGISTRO, FIM_REGISTRO,
 
     // Estrutura de Programa e Módulos
-    INICIO, FIM, MODULO, FIM_MODULO, RETORNA, CHAMAR,
+    INICIO, FIM, MODULO, FIM_MODULO, RETORNA, CHAMAR, DE, ATE,
 
     // Entrada e Saída
     LER, ESCREVER,

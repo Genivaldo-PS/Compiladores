@@ -1,0 +1,53 @@
+REGISTRO Aluno
+    INT id
+    TXT nome
+    VETOR REAL notas[3]
+    REAL media
+FIM_REGISTRO
+
+INT g_totalOperacoes <- 0
+
+MODULO calcularMedia <VETOR REAL notas[], INT qtd> RETORNA REAL
+    REAL soma <- 0.0
+    INT i
+    # i <- 0 DE 1 ATE qtd - 1
+        soma <- soma + notas[i]
+    FIM_#
+    g_totalOperacoes++
+    RETORNA soma / qtd
+FIM_MODULO
+
+MODULO atualizarMedia <Aluno aluno>
+    aluno{media} <- chamar calcularMedia <aluno{notas}, 3>
+    g_totalOperacoes++
+FIM_MODULO
+
+INICIO
+    INT i
+    VETOR Aluno turma[2]
+
+    turma[0]{id} <- 101
+    turma[0]{nome} <- "Ana Silva"
+    turma[0]{notas}[0] <- 8.5
+    turma[0]{notas}[1] <- 7.0
+    turma[0]{notas}[2] <- 9.0
+    turma[0]{media} <- 0.0
+
+    turma[1]{id} <- 102
+    turma[1]{nome} <- "Bruno Costa"
+    turma[1]{notas}[0] <- 6.0
+    turma[1]{notas}[1] <- 5.5
+    turma[1]{notas}[2] <- 7.0
+    turma[1]{media} <- 0.0
+
+    # i <- 0 DE 1 ATE 1
+        chamar atualizarMedia <turma[i]>
+        ? turma[i]{media} >= 7.0
+            ESCREVER turma[i]{nome} & " - Aprovado! Média: " & turma[i]{media}
+        !?
+            ESCREVER turma[i]{nome} & " - Reprovado! Média: " & turma[i]{media}
+        FIM_?
+    FIM_#
+
+    ESCREVER "Total de operações: " & g_totalOperacoes
+FIM

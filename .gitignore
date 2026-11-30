@@ -26,3 +26,5 @@ replay_pid*
 *.class
 out/
 target/
+analisador-lexico-singular.zip
+analisador-sintatico-singular.zip

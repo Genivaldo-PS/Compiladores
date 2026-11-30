@@ -32,6 +32,8 @@ public class LexerSingular {
         palavrasReservadas.put("FIM_MODULO", TokenType.FIM_MODULO);
         palavrasReservadas.put("RETORNA", TokenType.RETORNA);
         palavrasReservadas.put("chamar", TokenType.CHAMAR);
+        palavrasReservadas.put("DE", TokenType.DE);
+        palavrasReservadas.put("ATE", TokenType.ATE);
 
         // Entrada e Saída
         palavrasReservadas.put("LER", TokenType.LER);
