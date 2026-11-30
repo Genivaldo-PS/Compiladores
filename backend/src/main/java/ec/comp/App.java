@@ -3,6 +3,9 @@ package ec.comp;
 import ec.comp.analisador.LexerSingular;
 import ec.comp.model.Token;
 import ec.comp.model.TokenType;
+import ec.comp.semantico.AnalisadorSemantico;
+import ec.comp.semantico.ErroSemanticoException;
+import ec.comp.semantico.TabelaSimbolos;
 import ec.comp.sintatico.ErroSintaticoException;
 import ec.comp.sintatico.ParserSingular;
 import ec.comp.util.LeitorArquivo;
@@ -16,29 +19,26 @@ public class App {
             System.err.println("Uso: java -cp target/classes ec.comp.App <arquivo.sing>");
             System.exit(1);
         }
-
         try {
             String codigoFonte = LeitorArquivo.ler(args[0]);
             LexerSingular lexer = new LexerSingular(codigoFonte);
             List<Token> tokens = new ArrayList<>();
             Token token;
-
             do {
                 token = lexer.proximoToken();
                 if (token.getTipo() == TokenType.ERRO) {
-                    System.err.printf("Erro Léxico [Linha %d, Coluna %d]: %s%n",
-                            token.getLinha(), token.getColuna(), token.getLexema());
+                    System.err.printf("Erro Léxico [Linha 0, Coluna 0]: ", token.getLinha(), token.getColuna(), token.getLexema());
                     System.exit(1);
                 }
                 tokens.add(token);
             } while (token.getTipo() != TokenType.EOF);
 
-            ParserSingular parser = new ParserSingular(tokens);
-            parser.analisar();
+            new ParserSingular(tokens).analisar();
+            TabelaSimbolos tabelaGlobal = new AnalisadorSemantico(tokens).analisar();
 
-            System.out.println("SUCESSO: Análise Léxica e Sintática concluídas sem erros (" + tokens.size() + " tokens validados).");
-
-        } catch (ErroSintaticoException e) {
+            System.out.println("SUCESSO: Análises Léxica, Sintática e Semântica concluídas sem erros!");
+            System.out.println("Símbolos globais: " + tabelaGlobal.getSimbolos().keySet());
+        } catch (ErroSintaticoException | ErroSemanticoException e) {
             System.err.println(e.getMessage());
             System.exit(1);
         } catch (IOException e) {
