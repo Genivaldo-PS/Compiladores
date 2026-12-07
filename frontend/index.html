@@ -3,9 +3,137 @@
 <head>
     <meta charset="UTF-8">
     <title>Compilador Singular — IFMT</title>
+    <style>
+        body { font-family: system-ui, sans-serif; background: #0f172a; color: #e2e8f0; margin: 0; padding: 20px; }
+        h1 { color: #38bdf8; margin-bottom: 4px; }
+        p.sub { color: #94a3b8; margin-top: 0; }
+        .toolbar { margin: 16px 0; display: flex; gap: 10px; align-items: center; }
+        button { background: #0284c7; color: white; border: none; padding: 10px 20px; border-radius: 6px; font-weight: bold; cursor: pointer; }
+        button:hover { background: #0369a1; }
+        .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+        .panel { background: #1e293b; border-radius: 8px; padding: 14px; display: flex; flex-direction: column; }
+        .panel h3 { margin: 0 0 10px 0; font-size: 14px; color: #7dd3fc; text-transform: uppercase; }
+        textarea, pre { background: #0b1120; color: #f8fafc; border: 1px solid #334155; border-radius: 6px; padding: 12px; font-family: 'Fira Code', monospace; font-size: 13px; line-height: 1.5; margin: 0; }
+        textarea { height: 420px; resize: vertical; }
+        pre { height: 220px; overflow: auto; white-space: pre-wrap; }
+        .console { margin-top: 16px; }
+        .erro { color: #f87171; }
+        .ok { color: #4ade80; }
+    </style>
 </head>
 <body>
-    <h1>Ambiente Web — Linguagem de Programação Singular</h1>
-    <p>Estrutura base configurada com sucesso.</p>
+    <h1>Compilador Singular — IFMT</h1>
+    <p class="sub">Análise Léxica, Sintática, Semântica e Geração de Código Python 3</p>
+
+    <div class="toolbar">
+        <button onclick="compilar()">▶ Compilar e Executar</button>
+        <span id="status"></span>
+    </div>
+
+    <div class="grid">
+        <div class="panel">
+            <h3>Código-Fonte (.sing)</h3>
+            <textarea id="codigoSing">REGISTRO Aluno
+    INT id
+    TXT nome
+    VETOR REAL notas[3]
+    REAL media
+FIM_REGISTRO
+
+INT g_totalOperacoes <- 0
+
+MODULO calcularMedia <VETOR REAL notas[], INT qtd> RETORNA REAL
+    REAL soma <- 0.0
+    INT i
+    # i <- 0 DE 1 ATE qtd - 1
+        soma <- soma + notas[i]
+    FIM_#
+    g_totalOperacoes++
+    RETORNA soma / qtd
+FIM_MODULO
+
+MODULO atualizarMedia <Aluno aluno>
+    aluno{media} <- chamar calcularMedia <aluno{notas}, 3>
+    g_totalOperacoes++
+FIM_MODULO
+
+INICIO
+    INT i
+    VETOR Aluno turma[2]
+
+    turma[0]{id} <- 101
+    turma[0]{nome} <- "Ana Silva"
+    turma[0]{notas}[0] <- 8.5
+    turma[0]{notas}[1] <- 7.0
+    turma[0]{notas}[2] <- 9.0
+    turma[0]{media} <- 0.0
+
+    turma[1]{id} <- 102
+    turma[1]{nome} <- "Bruno Costa"
+    turma[1]{notas}[0] <- 6.0
+    turma[1]{notas}[1] <- 5.5
+    turma[1]{notas}[2] <- 7.0
+    turma[1]{media} <- 0.0
+
+    # i <- 0 DE 1 ATE 1
+        chamar atualizarMedia <turma[i]>
+        ? turma[i]{media} >= 7.0
+            ESCREVER turma[i]{nome} & " - Aprovado! Média: " & turma[i]{media}
+        !?
+            ESCREVER turma[i]{nome} & " - Reprovado! Média: " & turma[i]{media}
+        FIM_?
+    FIM_#
+
+    ESCREVER "Total de operações: " & g_totalOperacoes
+FIM</textarea>
+        </div>
+
+        <div class="panel">
+            <h3>Código Alvo Gerado (.py)</h3>
+            <pre id="codigoPy" style="height: 420px;"># Clique em "Compilar e Executar" para gerar o código Python...</pre>
+        </div>
+    </div>
+
+    <div class="panel console">
+        <h3>Saída do Compilador e Execução</h3>
+        <pre id="saida">Aguardando compilação...</pre>
+    </div>
+
+    <script>
+        async function compilar() {
+            const status = document.getElementById("status");
+            const codigoPy = document.getElementById("codigoPy");
+            const saida = document.getElementById("saida");
+            status.textContent = "Compilando...";
+            status.className = "";
+
+            try {
+                const resp = await fetch("http://localhost:8080/api/compilar", {
+                    method: "POST",
+                    body: document.getElementById("codigoSing").value
+                });
+                const dados = await resp.json();
+
+                if (!dados.sucesso) {
+                    status.textContent = "Erro de compilação";
+                    status.className = "erro";
+                    codigoPy.textContent = "# Erro durante a compilação";
+                    saida.textContent = dados.erro;
+                    saida.className = "erro";
+                    return;
+                }
+
+                status.textContent = "Compilado e executado com sucesso!";
+                status.className = "ok";
+                codigoPy.textContent = dados.codigoPython;
+                saida.className = "";
+                saida.textContent = "Símbolos Globais: " + dados.simbolos + "\n\n--- SAÍDA DA EXECUÇÃO PYTHON ---\n" + dados.saidaExecucao;
+            } catch (e) {
+                status.textContent = "Falha de conexão com o backend (porta 8080)";
+                status.className = "erro";
+                saida.textContent = e.message;
+            }
+        }
+    </script>
 </body>
 </html>
