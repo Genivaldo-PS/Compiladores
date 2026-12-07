@@ -33,7 +33,7 @@ public class GeradorCodigoPython {
     }
 
     private void listaDeclaracoesGlobais() {
-        while (verificar(TokenType.REGISTRO) || isTipoBase()) {
+        while (verificar(TokenType.REGISTRO) || isInicioDeclaracaoLocal()) {
             if (verificar(TokenType.REGISTRO)) definicaoRegistro();
             else declaracaoVariavelGlobal();
         }
@@ -170,7 +170,7 @@ public class GeradorCodigoPython {
         String de = expressao();
         consumir(TokenType.ATE, "ATE");
         String ate = expressao();
-        escreverLinha("for " + v + " in range(" + ini + ", (" + ate + ") + 1):");
+        escreverLinha("for " + v + " in range(" + ini + ", (" + ate + ") + 1, "+ de +"):");
         nivelIndentacao++;
         boolean tem = false;
         while (isInicioComando()) { tem = true; comando(); }
